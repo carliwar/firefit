@@ -328,6 +328,27 @@
 
   body.hide-boosts .boost-hint { display: none !important; }
 
+  .track-status { border-radius: 12px; padding: 14px 18px; font-weight: 600; margin: 8px 0 20px; background: #F3F4F6; color: var(--text); border-left: 4px solid var(--muted); }
+  .track-status[data-tone="ok"] { background: var(--nutri-soft); color: var(--nutri); border-left-color: var(--nutri); }
+  .track-status[data-tone="watch"] { background: #FEF3C7; color: #78350F; border-left-color: var(--nutri-accent); }
+  .track-status[data-tone="adjust"] { background: #FEE2E2; color: #991B1B; border-left-color: #DC2626; }
+  .track-status[data-tone="adapt"] { background: var(--hiper-soft); color: #1E3A8A; border-left-color: var(--hiper); }
+  .track-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
+  .track-form { display: grid; gap: 12px; }
+  .track-form label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 4px; }
+  .track-form input { font: inherit; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
+  .track-form input:focus { outline: 2px solid var(--nutri); outline-offset: 1px; }
+  .track-form button { font: inherit; font-weight: 700; min-height: 44px; border: none; border-radius: 8px; background: var(--nutri); color: white; cursor: pointer; }
+  .track-error { color: #B91C1C; font-size: 0.85rem; min-height: 1.2em; }
+  .track-scroll { max-height: 320px; overflow: auto; }
+  .track-scroll tbody tr { cursor: default; }
+  .track-scroll tbody tr:hover { background: var(--row-alt); }
+  .track-scroll table { min-width: 0; }
+  .track-del { background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); cursor: pointer; min-width: 36px; min-height: 36px; font-family: inherit; }
+  .track-del:hover { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+  #track-chart svg { width: 100%; height: auto; display: block; }
+  @media (max-width: 720px) { .track-grid { grid-template-columns: 1fr; } }
+
   /* Meal slots */
   .meal-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
   .meal-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
@@ -440,6 +461,7 @@
   <div class="tabs-inner">
     <button class="tab" role="tab" id="tab-btn-entrenamiento" aria-selected="true" aria-controls="tab-entrenamiento" data-tab="entrenamiento">🏋️ Entrenamiento</button>
     <button class="tab" role="tab" id="tab-btn-nutricion" aria-selected="false" aria-controls="tab-nutricion" data-tab="nutricion" tabindex="-1">🍽️ Nutrición</button>
+    <button class="tab" role="tab" id="tab-btn-seguimiento" aria-selected="false" aria-controls="tab-seguimiento" data-tab="seguimiento" tabindex="-1">📈 Seguimiento</button>
   </div>
 </nav>
 
@@ -1279,6 +1301,86 @@
 
     <footer style="margin-top: 40px;">Plan de Nutrición · Fase de volumen (bulk) · 15 semanas · revisa el progreso semanalmente y ajusta con las reglas de arriba</footer>
   </div><!-- /#tab-nutricion -->
+
+  <div id="tab-seguimiento" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-seguimiento">
+    <div class="nutri-cover">
+      <h1>SEGUIMIENTO</h1>
+      <div class="subtitle">Peso y cintura · ciclo de volumen</div>
+      <div class="meta">
+        <span id="track-week">Semana 1 de 15</span>
+        <span>🎯 Ritmo objetivo 0.25–0.4 kg/sem</span>
+      </div>
+    </div>
+
+    <div class="track-status" id="track-status" role="status" aria-live="polite" data-tone="info">Registra tu primer peso para empezar el seguimiento.</div>
+
+    <div class="nutri-dashboard">
+      <div class="stat-card">
+        <div class="stat-label">Último peso</div>
+        <div class="stat-value"><span id="track-last">—</span> <small>kg</small></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Promedio 7 días</div>
+        <div class="stat-value"><span id="track-avg">—</span> <small>kg</small></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ritmo semanal</div>
+        <div class="stat-value"><span id="track-rate">—</span> <small>kg/sem</small></div>
+        <div class="stat-detail">meta 0.25–0.4</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cintura</div>
+        <div class="stat-value"><span id="track-waist-latest">—</span> <small>cm</small></div>
+        <div class="stat-detail" id="track-waist-delta">sin datos</div>
+      </div>
+    </div>
+
+    <h2 class="nutri-section-title">✍️ Registrar <span class="badge">Peso en ayunas · cintura cada 2 semanas</span></h2>
+    <div class="track-grid">
+      <div class="nutri-card">
+        <h3>⚖️ Peso</h3>
+        <form class="track-form" id="track-weight-form" novalidate>
+          <div><label for="track-weight-date">Fecha</label><input id="track-weight-date" type="date"></div>
+          <div><label for="track-weight-value">Peso (kg)</label><input id="track-weight-value" type="text" inputmode="decimal" autocomplete="off" placeholder="77.5"></div>
+          <button type="submit">Guardar peso</button>
+          <div class="track-error" id="track-weight-error" role="alert"></div>
+        </form>
+      </div>
+      <div class="nutri-card">
+        <h3>📏 Cintura</h3>
+        <form class="track-form" id="track-waist-form" novalidate>
+          <div><label for="track-waist-date">Fecha</label><input id="track-waist-date" type="date"></div>
+          <div><label for="track-waist-value">Cintura (cm)</label><input id="track-waist-value" type="text" inputmode="decimal" autocomplete="off" placeholder="84"></div>
+          <button type="submit">Guardar cintura</button>
+          <div class="track-error" id="track-waist-error" role="alert"></div>
+        </form>
+      </div>
+    </div>
+
+    <h2 class="nutri-section-title">📉 Evolución <span class="badge">Últimas 8 semanas</span></h2>
+    <div class="goal-table-wrap">
+      <div id="track-chart"></div>
+      <p class="goal-note"><em>Puntos: peso diario. Línea: promedio de 7 días.</em></p>
+    </div>
+
+    <h2 class="nutri-section-title">🗂️ Registros</h2>
+    <div class="track-grid">
+      <div class="goal-table-wrap track-scroll">
+        <table class="goal-table">
+          <thead><tr><th>Fecha</th><th>Peso (kg)</th><th></th></tr></thead>
+          <tbody id="track-rows-weight"></tbody>
+        </table>
+      </div>
+      <div class="goal-table-wrap track-scroll">
+        <table class="goal-table">
+          <thead><tr><th>Fecha</th><th>Cintura (cm)</th><th></th></tr></thead>
+          <tbody id="track-rows-waist"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="goal-note" style="margin-top: 16px;"><em>Los datos se guardan solo en este navegador y dispositivo. Las sugerencias no cambian tus calorías: aplícalas tú en la pestaña Nutrición (reglas de ajuste semanal).</em></p>
+  </div><!-- /#tab-seguimiento -->
 </div>
 
 <!-- Modal -->
@@ -1773,9 +1875,9 @@
 
   var fab = document.getElementById('fab');
   fab.addEventListener('click', function() {
-    var nutriPanel = document.getElementById('tab-nutricion');
-    var target = (nutriPanel && nutriPanel.classList.contains('active'))
-      ? nutriPanel
+    var active = document.querySelector('.tab-panel.active');
+    var target = (active && active.id !== 'tab-entrenamiento')
+      ? active
       : document.getElementById('distribucion');
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -2027,7 +2129,8 @@
     if (tabButtons.length === 0) return;
     var panels = {
       entrenamiento: document.getElementById('tab-entrenamiento'),
-      nutricion: document.getElementById('tab-nutricion')
+      nutricion: document.getElementById('tab-nutricion'),
+      seguimiento: document.getElementById('tab-seguimiento')
     };
     function setActive(name, persist) {
       tabButtons.forEach(function(btn) {
@@ -2038,6 +2141,7 @@
       Object.keys(panels).forEach(function(key) {
         if (panels[key]) panels[key].classList.toggle('active', key === name);
       });
+      if (name === 'seguimiento' && typeof renderTracking === 'function') renderTracking();
       if (persist) {
         try { localStorage.setItem('activeTab', name); } catch (e) {}
       }
@@ -2060,19 +2164,19 @@
     });
     var initial = 'entrenamiento';
     var hash = window.location.hash.replace('#', '');
-    if (hash === 'nutricion') {
-      initial = 'nutricion';
+    if (hash === 'nutricion' || hash === 'seguimiento') {
+      initial = hash;
     } else if (!hash) {
       try {
         var stored = localStorage.getItem('activeTab');
-        if (stored === 'nutricion') initial = 'nutricion';
+        if (stored === 'nutricion' || stored === 'seguimiento') initial = stored;
       } catch (e) {}
     }
     setActive(initial, false);
     window.addEventListener('hashchange', function() {
       var h = window.location.hash.replace('#', '');
-      if (h === 'nutricion') {
-        setActive('nutricion', true);
+      if (h === 'nutricion' || h === 'seguimiento') {
+        setActive(h, true);
       } else if (h && document.getElementById(h)) {
         setActive('entrenamiento', true);
       }
@@ -2123,6 +2227,262 @@
     });
   }
   initNutritionToggle();
+
+  // ---- Seguimiento ----
+  function trackKey() { return 'plan15w:weights'; }
+  function trackLimits(kind) {
+    if (kind === 'peso') return { min: 30, max: 250 };
+    if (kind === 'cintura') return { min: 40, max: 200 };
+    return null;
+  }
+  function trackRound(x, n) { var f = Math.pow(10, n); return Math.round(x * f) / f; }
+  function trackFmt(n) { return String(trackRound(n, 2)); }
+  function trackDayNumber(iso) {
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    var y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+    if (y < 2000 || y > 2100) return null;
+    var t = Date.UTC(y, m - 1, d), c = new Date(t);
+    if (c.getUTCFullYear() !== y || c.getUTCMonth() !== m - 1 || c.getUTCDate() !== d) return null;
+    return Math.round(t / 86400000);
+  }
+  function trackToday() {
+    var n = new Date();
+    function p(x) { return (x < 10 ? '0' : '') + x; }
+    return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+  }
+  function trackFormatDate(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
+  function trackParseDecimal(raw) {
+    if (typeof raw !== 'string') return null;
+    var s = raw.trim();
+    if (!/^\d{1,3}([.,]\d{1,2})?$/.test(s)) return null;
+    return parseFloat(s.replace(',', '.'));
+  }
+  function trackInRange(kind, v) {
+    var l = trackLimits(kind);
+    return !!l && typeof v === 'number' && isFinite(v) && v >= l.min && v <= l.max;
+  }
+  function trackValidate(kind, date, raw, today) {
+    var l = trackLimits(kind);
+    if (!l) return { error: 'Tipo de registro desconocido.' };
+    var day = trackDayNumber(date);
+    if (day === null) return { error: 'Elige una fecha válida.' };
+    var todayDay = trackDayNumber(today);
+    if (todayDay !== null && day > todayDay) return { error: 'La fecha no puede estar en el futuro.' };
+    var v = trackParseDecimal(raw);
+    if (v === null) return { error: 'Escribe un número válido (por ejemplo 77.5).' };
+    if (!trackInRange(kind, v)) return { error: 'El valor debe estar entre ' + l.min + ' y ' + l.max + '.' };
+    return { error: null, date: date, value: v };
+  }
+  function trackSanitize(data) {
+    var out = { weights: {}, waists: {} };
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return out;
+    [['weights', 'peso'], ['waists', 'cintura']].forEach(function(pair) {
+      var src = data[pair[0]];
+      if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+      Object.keys(src).forEach(function(k) {
+        if (trackDayNumber(k) === null || !trackInRange(pair[1], src[k])) return;
+        out[pair[0]][k] = src[k];
+      });
+    });
+    return out;
+  }
+  function trackEntries(map) {
+    return Object.keys(map).map(function(k) { return { date: k, day: trackDayNumber(k), value: map[k] }; })
+      .sort(function(a, b) { return a.day - b.day; });
+  }
+  function trackBuildView(data, today, weekNumber) {
+    var w = trackEntries(data.weights), c = trackEntries(data.waists);
+    var plain = function(r) { return { date: r.date, value: r.value }; };
+    var view = {
+      weekNumber: weekNumber, status: 'nodata', tone: 'info', message: '',
+      avg7: null, rate: null, rateBefore: null, last: null, daysSinceLast: null, stale: false,
+      weightRows: w.slice().reverse().map(plain), waistRows: c.slice().reverse().map(plain),
+      waist: { latest: null, delta: null, since: null }, chart: null
+    };
+    if (c.length) {
+      var lastWaist = c[c.length - 1], ref = null;
+      for (var i = c.length - 2; i >= 0; i--) {
+        if (c[i].day <= lastWaist.day - 10) { ref = c[i]; break; }
+      }
+      view.waist.latest = lastWaist.value;
+      if (ref) { view.waist.delta = trackRound(lastWaist.value - ref.value, 1); view.waist.since = ref.date; }
+    }
+    if (!w.length) {
+      view.message = 'Registra tu primer peso para empezar el seguimiento.';
+      return view;
+    }
+    var end = w[w.length - 1].day;
+    view.last = w[w.length - 1].value;
+    var todayDay = trackDayNumber(today);
+    view.daysSinceLast = todayDay === null ? 0 : Math.max(todayDay - end, 0);
+    view.stale = view.daysSinceLast > 3;
+    function avgAt(e) {
+      var sum = 0, n = 0;
+      for (var j = 0; j < w.length; j++) {
+        if (w[j].day <= e && w[j].day >= e - 6) { sum += w[j].value; n++; }
+      }
+      return n >= 4 ? trackRound(sum / n, 2) : null;
+    }
+    view.avg7 = avgAt(end);
+    var a1 = avgAt(end - 7), a2 = avgAt(end - 14);
+    if (view.avg7 !== null && a1 !== null) view.rate = trackRound(view.avg7 - a1, 2);
+    if (a1 !== null && a2 !== null) view.rateBefore = trackRound(a1 - a2, 2);
+    var r1 = view.rate, r0 = view.rateBefore, msg;
+    if (weekNumber <= 2) {
+      view.status = 'adapt'; view.tone = 'adapt';
+      msg = 'Semanas 1–2: el peso sube por agua y glucógeno al reiniciar. No ajustes las calorías todavía.';
+    } else if (r1 === null) {
+      view.status = 'nodata'; view.tone = 'info';
+      msg = 'Necesitas al menos 4 pesajes en cada una de las dos últimas semanas para calcular el ritmo.';
+    } else if (r1 < 0.2) {
+      if (r0 !== null && r0 < 0.2) {
+        view.status = 'low'; view.tone = 'adjust';
+        msg = 'Dos semanas por debajo de 0.2 kg/sem. Sugerencia: +150–200 kcal (≈150 g de arroz cocido) en la pestaña Nutrición.';
+      } else {
+        view.status = 'watch-low'; view.tone = 'watch';
+        msg = 'Ritmo bajo esta semana (' + trackFmt(r1) + ' kg/sem). Confírmalo la próxima semana antes de ajustar.';
+      }
+    } else if (r1 > 0.5) {
+      if (r0 !== null && r0 > 0.5) {
+        view.status = 'high'; view.tone = 'adjust';
+        msg = 'Dos semanas por encima de 0.5 kg/sem. Sugerencia: quita ~150 kcal (el extra de aceite y medio banano).';
+      } else {
+        view.status = 'watch-high'; view.tone = 'watch';
+        msg = 'Ritmo alto esta semana (' + trackFmt(r1) + ' kg/sem). Confírmalo la próxima semana antes de ajustar.';
+      }
+    } else {
+      view.status = 'ok'; view.tone = 'ok';
+      msg = 'Ritmo dentro del objetivo (' + trackFmt(r1) + ' kg/sem). Mantén las calorías.';
+    }
+    if (view.stale) msg += ' Llevas ' + view.daysSinceLast + ' días sin pesarte.';
+    view.message = msg;
+    var pts = w.filter(function(p) { return p.day >= end - 55; });
+    var lo = Infinity, hi = -Infinity;
+    var points = pts.map(function(p) {
+      var s = 0, n = 0;
+      w.forEach(function(q) { if (q.day <= p.day && q.day >= p.day - 6) { s += q.value; n++; } });
+      var avg = trackRound(s / n, 2);
+      lo = Math.min(lo, p.value, avg); hi = Math.max(hi, p.value, avg);
+      return { date: p.date, day: p.day, kg: p.value, avg: avg };
+    });
+    view.chart = { startDay: pts[0].day, endDay: end, points: points, minKg: lo - 0.5, maxKg: hi + 0.5 };
+    return view;
+  }
+  function trackLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(trackKey())); } catch (e) { raw = null; }
+    return trackSanitize(raw);
+  }
+  function trackSave(data) {
+    try { localStorage.setItem(trackKey(), JSON.stringify(data)); return true; } catch (e) { return false; }
+  }
+  function trackSet(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  function trackDelete(kind, date) {
+    var data = trackLoad();
+    delete data[kind === 'peso' ? 'weights' : 'waists'][date];
+    trackSave(data);
+    renderTracking();
+  }
+  function trackFillRows(bodyId, rows, kind) {
+    var body = document.getElementById(bodyId);
+    if (!body) return;
+    while (body.firstChild) body.removeChild(body.firstChild);
+    rows.forEach(function(r) {
+      var tr = document.createElement('tr'), d = document.createElement('td'), v = document.createElement('td'), a = document.createElement('td');
+      var btn = document.createElement('button');
+      d.textContent = trackFormatDate(r.date);
+      v.textContent = trackFmt(r.value);
+      btn.className = 'track-del';
+      btn.setAttribute('type', 'button');
+      btn.setAttribute('aria-label', 'Eliminar el registro del ' + trackFormatDate(r.date));
+      btn.textContent = '✕';
+      btn.addEventListener('click', function() { trackDelete(kind, r.date); });
+      a.appendChild(btn);
+      tr.appendChild(d); tr.appendChild(v); tr.appendChild(a);
+      body.appendChild(tr);
+    });
+  }
+  function trackRenderChart(chart) {
+    var box = document.getElementById('track-chart');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    if (!chart || !chart.points.length) { box.textContent = 'Aún no hay datos para graficar.'; return; }
+    var NS = 'http://www.w3.org/2000/svg', W = 640, H = 220, L = 46, R = 12, T = 12, B = 28;
+    var span = Math.max(chart.endDay - chart.startDay, 1), range = Math.max(chart.maxKg - chart.minKg, 0.5);
+    function x(day) { return L + (day - chart.startDay) / span * (W - L - R); }
+    function y(kg) { return T + (chart.maxKg - kg) / range * (H - T - B); }
+    function el(name, attrs, text) {
+      var n = document.createElementNS(NS, name);
+      Object.keys(attrs).forEach(function(k) { n.setAttribute(k, attrs[k]); });
+      if (text) n.textContent = text;
+      return n;
+    }
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Gráfico del peso de las últimas 8 semanas' });
+    svg.appendChild(el('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: '#E5E7EB' }));
+    svg.appendChild(el('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: '#E5E7EB' }));
+    svg.appendChild(el('text', { x: 4, y: T + 10, 'font-size': 11, fill: '#6B7280' }, trackFmt(chart.maxKg)));
+    svg.appendChild(el('text', { x: 4, y: H - B, 'font-size': 11, fill: '#6B7280' }, trackFmt(chart.minKg)));
+    svg.appendChild(el('text', { x: L, y: H - 8, 'font-size': 11, fill: '#6B7280' }, trackFormatDate(chart.points[0].date)));
+    svg.appendChild(el('text', { x: W - R, y: H - 8, 'font-size': 11, 'text-anchor': 'end', fill: '#6B7280' }, trackFormatDate(chart.points[chart.points.length - 1].date)));
+    if (chart.points.length > 1) {
+      var line = chart.points.map(function(p) { return x(p.day).toFixed(1) + ',' + y(p.avg).toFixed(1); }).join(' ');
+      svg.appendChild(el('polyline', { points: line, fill: 'none', stroke: '#047857', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    }
+    chart.points.forEach(function(p) {
+      svg.appendChild(el('circle', { cx: x(p.day).toFixed(1), cy: y(p.kg).toFixed(1), r: 3.5, fill: '#9CA3AF' }));
+    });
+    box.appendChild(svg);
+  }
+  function renderTracking() {
+    var week = trackerState.cycleComplete ? NUTRI_TARGET_WEEKS : (trackerState.totalWeeksCompleted || 0) + 1;
+    var v = trackBuildView(trackLoad(), trackToday(), week);
+    trackSet('track-week', 'Semana ' + week + ' de ' + NUTRI_TARGET_WEEKS);
+    var st = document.getElementById('track-status');
+    if (st) { st.textContent = v.message; st.setAttribute('data-tone', v.tone); }
+    trackSet('track-last', v.last === null ? '—' : trackFmt(v.last));
+    trackSet('track-avg', v.avg7 === null ? '—' : trackFmt(v.avg7));
+    trackSet('track-rate', v.rate === null ? '—' : (v.rate > 0 ? '+' : '') + trackFmt(v.rate));
+    trackSet('track-waist-latest', v.waist.latest === null ? '—' : trackFmt(v.waist.latest));
+    var wd = 'sin datos';
+    if (v.waist.latest !== null) {
+      wd = v.waist.delta === null ? 'aún sin referencia de hace 10 días o más'
+        : (v.waist.delta > 0 ? '+' : '') + trackFmt(v.waist.delta) + ' cm desde ' + trackFormatDate(v.waist.since);
+    }
+    trackSet('track-waist-delta', wd);
+    trackFillRows('track-rows-weight', v.weightRows, 'peso');
+    trackFillRows('track-rows-waist', v.waistRows, 'cintura');
+    trackRenderChart(v.chart);
+  }
+  function trackWireForm(formId, kind, dateId, valueId, errorId) {
+    var form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var dateEl = document.getElementById(dateId), valEl = document.getElementById(valueId), errEl = document.getElementById(errorId);
+      var res = trackValidate(kind, dateEl.value, valEl.value, trackToday());
+      if (res.error) { errEl.textContent = res.error; return; }
+      var data = trackLoad();
+      data[kind === 'peso' ? 'weights' : 'waists'][res.date] = res.value;
+      if (!trackSave(data)) { errEl.textContent = 'No se pudo guardar: el almacenamiento del navegador no está disponible.'; return; }
+      errEl.textContent = '';
+      valEl.value = '';
+      renderTracking();
+    });
+  }
+  function initTracking() {
+    var today = trackToday();
+    ['track-weight-date', 'track-waist-date'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { el.value = today; el.max = today; }
+    });
+    trackWireForm('track-weight-form', 'peso', 'track-weight-date', 'track-weight-value', 'track-weight-error');
+    trackWireForm('track-waist-form', 'cintura', 'track-waist-date', 'track-waist-value', 'track-waist-error');
+    renderTracking();
+  }
+  initTracking();
 
   // ---- Mobile meal collapsibles ----
   function initMealCollapsibles() {
