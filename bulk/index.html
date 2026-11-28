@@ -325,6 +325,13 @@
   .macros-total strong { font-size: 1.1rem; }
   .rest-day-note { background: #FEF3C7; border-left: 3px solid var(--nutri-accent); padding: 12px 16px; border-radius: 6px; font-size: 0.88rem; color: #78350F; margin-bottom: 20px; display: none; }
   .rest-day-note.visible { display: block; }
+  .adjust-note { background: var(--hiper-soft); border-left: 3px solid var(--hiper); padding: 12px 16px; border-radius: 6px; font-size: 0.88rem; color: #1E3A8A; margin-bottom: 20px; }
+  .adjust-note[hidden], .track-adjust[hidden], .track-adjust button[hidden] { display: none; }
+  .track-adjust { background: var(--hiper-soft); border-left: 4px solid var(--hiper); border-radius: 12px; padding: 14px 18px; margin: 0 0 20px; color: #1E3A8A; }
+  .track-adjust p { margin: 0 0 10px; font-size: 0.9rem; }
+  .track-adjust button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; margin: 0 8px 8px 0; border-radius: 8px; border: 1px solid var(--hiper); background: #fff; color: #1E3A8A; cursor: pointer; }
+  .track-adjust button.primary { background: var(--hiper); color: #fff; }
+  .track-adjust .track-error { margin: 4px 0 0; }
 
   body.hide-boosts .boost-hint { display: none !important; }
 
@@ -866,6 +873,7 @@
     </div>
 
     <div class="macros-total"><strong id="total-kcal">3175 kcal/día</strong> · <span id="total-protein">200</span> P / <span id="total-fat">86</span> F / <span id="total-carbs">400</span> C · fibra 35–45 g · agua 3.5–4 L</div>
+    <div class="adjust-note" id="adjust-note" role="status" hidden></div>
 
     <div class="rest-day-note" id="rest-day-note">
       <strong>Día descanso:</strong> omite la comida de 5:30 (pre-entreno) y los 4 boosts marcados <em>Días entreno</em>. Mantén los extras de volumen de abajo. Proteína no negociable.
@@ -1313,6 +1321,12 @@
     </div>
 
     <div class="track-status" id="track-status" role="status" aria-live="polite" data-tone="info">Registra tu primer peso para empezar el seguimiento.</div>
+    <div class="track-adjust" id="track-adjust" hidden>
+      <p id="track-adjust-info"></p>
+      <button type="button" class="primary" id="track-adjust-apply" hidden></button>
+      <button type="button" id="track-adjust-undo" hidden>Deshacer último ajuste</button>
+      <p class="track-error" id="track-adjust-error" role="alert"></p>
+    </div>
 
     <div class="nutri-dashboard">
       <div class="stat-card">
@@ -2184,6 +2198,53 @@
   }
   initTabs();
 
+  // ---- Ajuste calórico ----
+  var ADJUST_STEP = 150, ADJUST_CAP = 450, ADJUST_COOLDOWN_DAYS = 14;
+  var refreshNutrition = null;
+  function adjustKey() { return 'plan15w:adjust'; }
+  function adjustEmpty() { return { kcal: 0, history: [] }; }
+  function adjustSanitize(raw) {
+    var out = adjustEmpty();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.history)) return out;
+    var total = 0, prev = -1;
+    for (var i = 0; i < raw.history.length; i++) {
+      var item = raw.history[i];
+      if (!item || typeof item !== 'object') break;
+      var day = trackDayNumber(item.date);
+      if (day === null || day < prev) break;
+      if (item.delta !== ADJUST_STEP && item.delta !== -ADJUST_STEP) break;
+      if (Math.abs(total + item.delta) > ADJUST_CAP) break;
+      total += item.delta; prev = day;
+      out.history.push({ date: item.date, delta: item.delta });
+    }
+    out.kcal = total;
+    return out;
+  }
+  function adjustLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(adjustKey())); } catch (e) { raw = null; }
+    return adjustSanitize(raw);
+  }
+  function adjustSave(adj) {
+    try { localStorage.setItem(adjustKey(), JSON.stringify(adj)); return true; } catch (e) { return false; }
+  }
+  function adjustLastDate(adj) { return adj.history.length ? adj.history[adj.history.length - 1].date : null; }
+  function adjustCarbs(kcal) { var g = Math.round(Math.abs(kcal) / 4); return kcal < 0 ? -g : g; }
+  function adjustRice(kcal) { var g = Math.round(Math.abs(kcal) / 130 * 100 / 5) * 5; return kcal < 0 ? -g : g; }
+  function adjustSigned(n) { return (n > 0 ? '+' : (n < 0 ? '−' : '')) + Math.abs(n); }
+  function adjustEffective(base, kcal) { return { kcal: base.kcal + kcal, p: base.p, f: base.f, c: base.c + adjustCarbs(kcal) }; }
+  function adjustApply(adj, date, delta) {
+    return { kcal: adj.kcal + delta, history: adj.history.concat([{ date: date, delta: delta }]) };
+  }
+  function adjustUndo(adj) {
+    var history = adj.history.slice(0, -1);
+    return { kcal: history.reduce(function(t, x) { return t + x.delta; }, 0), history: history };
+  }
+  function adjustNote(adj) {
+    var last = adjustLastDate(adj);
+    return 'Ajuste activo: ' + adjustSigned(adj.kcal) + ' kcal/día respecto al plan base (≈ ' + adjustSigned(adjustRice(adj.kcal)) + ' g de arroz cocido, repartidos entre almuerzo y cena)' + (last ? ', desde el ' + trackFormatDate(last) : '') + '. Las tablas de abajo muestran el plan base. Gestiónalo en la pestaña Seguimiento.';
+  }
+
   // ---- Nutrition day-mode toggle ----
   var MODES = {
     entreno: { kcal: 3175, p: 200, f: 86, c: 400 },
@@ -2195,16 +2256,20 @@
     if (buttons.length === 0) return;
     var badge = document.getElementById('day-mode-badge');
     var restNote = document.getElementById('rest-day-note');
+    var noteEl = document.getElementById('adjust-note');
+    var currentMode = 'entreno';
     function setText(id, text) {
       var el = document.getElementById(id);
       if (el) el.textContent = text;
     }
     function setMode(mode) {
+      currentMode = MODES[mode] ? mode : 'entreno';
       buttons.forEach(function(b) {
-        b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+        b.setAttribute('aria-pressed', b.dataset.mode === currentMode ? 'true' : 'false');
       });
-      var isRest = mode === 'descanso';
-      var m = MODES[mode] || MODES.entreno;
+      var isRest = currentMode === 'descanso';
+      var adj = adjustLoad();
+      var m = adjustEffective(MODES[currentMode], adj.kcal);
       var pKcal = m.p * 4, fKcal = m.f * 9, cKcal = m.c * 4;
       var sum = pKcal + fKcal + cKcal;
       function pct(x) { return Math.round(x / sum * 100); }
@@ -2220,11 +2285,14 @@
       setText('total-carbs', m.c);
       if (badge) badge.textContent = isRest ? 'Día descanso' : 'Día entreno';
       if (restNote) restNote.classList.toggle('visible', isRest);
+      if (noteEl) { noteEl.hidden = adj.kcal === 0; noteEl.textContent = adj.kcal === 0 ? '' : adjustNote(adj); }
       document.body.classList.toggle('hide-boosts', isRest);
     }
     buttons.forEach(function(b) {
       b.addEventListener('click', function() { setMode(b.dataset.mode); });
     });
+    refreshNutrition = function() { setMode(currentMode); };
+    setMode(currentMode);
   }
   initNutritionToggle();
 
@@ -2251,6 +2319,7 @@
     return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
   }
   function trackFormatDate(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
+  function trackIsoFromDay(day) { return new Date(day * 86400000).toISOString().slice(0, 10); }
   function trackParseDecimal(raw) {
     if (typeof raw !== 'string') return null;
     var s = raw.trim();
@@ -2290,14 +2359,16 @@
     return Object.keys(map).map(function(k) { return { date: k, day: trackDayNumber(k), value: map[k] }; })
       .sort(function(a, b) { return a.day - b.day; });
   }
-  function trackBuildView(data, today, weekNumber) {
+  function trackBuildView(data, today, weekNumber, adjust) {
+    adjust = adjust || adjustEmpty();
     var w = trackEntries(data.weights), c = trackEntries(data.waists);
     var plain = function(r) { return { date: r.date, value: r.value }; };
     var view = {
       weekNumber: weekNumber, status: 'nodata', tone: 'info', message: '',
       avg7: null, rate: null, rateBefore: null, last: null, daysSinceLast: null, stale: false,
       weightRows: w.slice().reverse().map(plain), waistRows: c.slice().reverse().map(plain),
-      waist: { latest: null, delta: null, since: null }, chart: null
+      waist: { latest: null, delta: null, since: null }, chart: null,
+      adjust: { kcal: adjust.kcal, lastDate: adjustLastDate(adjust), direction: null, delta: 0, nextKcal: adjust.kcal, state: 'none', cooldownUntil: null, canUndo: adjust.history.length > 0 }
     };
     if (c.length) {
       var lastWaist = c[c.length - 1], ref = null;
@@ -2327,6 +2398,8 @@
     var a1 = avgAt(end - 7), a2 = avgAt(end - 14);
     if (view.avg7 !== null && a1 !== null) view.rate = trackRound(view.avg7 - a1, 2);
     if (a1 !== null && a2 !== null) view.rateBefore = trackRound(a1 - a2, 2);
+    var lastAdjDay = view.adjust.lastDate ? trackDayNumber(view.adjust.lastDate) : null;
+    if (lastAdjDay !== null && lastAdjDay > end - 20) view.rateBefore = null;
     var r1 = view.rate, r0 = view.rateBefore, msg;
     if (weekNumber <= 2) {
       view.status = 'adapt'; view.tone = 'adapt';
@@ -2355,6 +2428,19 @@
       msg = 'Ritmo dentro del objetivo (' + trackFmt(r1) + ' kg/sem). Mantén las calorías.';
     }
     if (view.stale) msg += ' Llevas ' + view.daysSinceLast + ' días sin pesarte.';
+    var info = view.adjust, sinceAdj = (lastAdjDay !== null && todayDay !== null) ? todayDay - lastAdjDay : null;
+    if (weekNumber > 2 && sinceAdj !== null && sinceAdj < ADJUST_COOLDOWN_DAYS) {
+      info.state = 'cooldown';
+      info.cooldownUntil = trackIsoFromDay(lastAdjDay + ADJUST_COOLDOWN_DAYS);
+      msg = 'Último ajuste: ' + adjustSigned(adjust.history[adjust.history.length - 1].delta) + ' kcal el ' + trackFormatDate(info.lastDate) + '. Espera hasta el ' + trackFormatDate(info.cooldownUntil) + ' para evaluar su efecto antes de cambiar de nuevo.';
+      view.tone = 'adapt';
+    } else if (weekNumber > 2 && (view.status === 'low' || view.status === 'high')) {
+      info.direction = view.status === 'low' ? 'up' : 'down';
+      info.delta = info.direction === 'up' ? ADJUST_STEP : -ADJUST_STEP;
+      info.nextKcal = adjust.kcal + info.delta;
+      if (Math.abs(info.nextKcal) > ADJUST_CAP) { info.state = 'cap'; info.nextKcal = adjust.kcal; }
+      else info.state = 'available';
+    }
     view.message = msg;
     var pts = w.filter(function(p) { return p.day >= end - 55; });
     var lo = Infinity, hi = -Infinity;
@@ -2437,11 +2523,12 @@
     box.appendChild(svg);
   }
   function renderTracking() {
-    var week = trackerState.cycleComplete ? NUTRI_TARGET_WEEKS : (trackerState.totalWeeksCompleted || 0) + 1;
-    var v = trackBuildView(trackLoad(), trackToday(), week);
+    var week = trackWeek();
+    var v = trackBuildView(trackLoad(), trackToday(), week, adjustLoad());
     trackSet('track-week', 'Semana ' + week + ' de ' + NUTRI_TARGET_WEEKS);
     var st = document.getElementById('track-status');
     if (st) { st.textContent = v.message; st.setAttribute('data-tone', v.tone); }
+    renderAdjust(v.adjust);
     trackSet('track-last', v.last === null ? '—' : trackFmt(v.last));
     trackSet('track-avg', v.avg7 === null ? '—' : trackFmt(v.avg7));
     trackSet('track-rate', v.rate === null ? '—' : (v.rate > 0 ? '+' : '') + trackFmt(v.rate));
@@ -2455,6 +2542,43 @@
     trackFillRows('track-rows-weight', v.weightRows, 'peso');
     trackFillRows('track-rows-waist', v.waistRows, 'cintura');
     trackRenderChart(v.chart);
+  }
+  function trackWeek() {
+    return trackerState.cycleComplete ? NUTRI_TARGET_WEEKS : (trackerState.totalWeeksCompleted || 0) + 1;
+  }
+  function renderAdjust(a) {
+    var box = document.getElementById('track-adjust');
+    if (!box) return;
+    var applyBtn = document.getElementById('track-adjust-apply'), undoBtn = document.getElementById('track-adjust-undo');
+    var info = a.kcal === 0
+      ? 'Sin ajuste: estás en el plan base (' + MODES.entreno.kcal + ' / ' + MODES.descanso.kcal + ' kcal).'
+      : 'Ajuste activo: ' + adjustSigned(a.kcal) + ' kcal/día (≈ ' + adjustSigned(adjustRice(a.kcal)) + ' g de arroz cocido). Hoy: ' + (MODES.entreno.kcal + a.kcal) + ' / ' + (MODES.descanso.kcal + a.kcal) + ' kcal.';
+    if (a.state === 'cap') info += ' Llegaste al tope de ±' + ADJUST_CAP + ' kcal: ya no se sugieren más cambios en esa dirección.';
+    trackSet('track-adjust-info', info);
+    if (applyBtn) {
+      applyBtn.hidden = a.state !== 'available';
+      if (a.state === 'available') applyBtn.textContent = 'Aplicar ajuste: ' + adjustSigned(a.delta) + ' kcal (≈ ' + adjustSigned(adjustRice(a.delta)) + ' g de arroz)';
+    }
+    if (undoBtn) undoBtn.hidden = !a.canUndo;
+    box.hidden = a.kcal === 0 && a.state === 'none';
+  }
+  function trackWireAdjust() {
+    var applyBtn = document.getElementById('track-adjust-apply'), undoBtn = document.getElementById('track-adjust-undo');
+    function saved(ok) { trackSet('track-adjust-error', ok ? '' : 'No se pudo guardar: el almacenamiento del navegador no está disponible.'); return ok; }
+    if (applyBtn) applyBtn.addEventListener('click', function() {
+      var adj = adjustLoad(), v = trackBuildView(trackLoad(), trackToday(), trackWeek(), adj);
+      if (v.adjust.state !== 'available') return;
+      if (!saved(adjustSave(adjustApply(adj, trackToday(), v.adjust.delta)))) return;
+      renderTracking();
+      if (refreshNutrition) refreshNutrition();
+    });
+    if (undoBtn) undoBtn.addEventListener('click', function() {
+      var adj = adjustLoad();
+      if (!adj.history.length) return;
+      if (!saved(adjustSave(adjustUndo(adj)))) return;
+      renderTracking();
+      if (refreshNutrition) refreshNutrition();
+    });
   }
   function trackWireForm(formId, kind, dateId, valueId, errorId) {
     var form = document.getElementById(formId);
@@ -2480,6 +2604,7 @@
     });
     trackWireForm('track-weight-form', 'peso', 'track-weight-date', 'track-weight-value', 'track-weight-error');
     trackWireForm('track-waist-form', 'cintura', 'track-waist-date', 'track-waist-value', 'track-waist-error');
+    trackWireAdjust();
     renderTracking();
   }
   initTracking();
