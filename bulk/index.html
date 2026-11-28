@@ -2196,7 +2196,6 @@
       }
     });
   }
-  initTabs();
 
   // ---- Ajuste calórico ----
   var ADJUST_STEP = 150, ADJUST_CAP = 450, ADJUST_COOLDOWN_DAYS = 14;
@@ -2608,6 +2607,8 @@
     renderTracking();
   }
   initTracking();
+  // Debe ir después de definir MODES y ADJUST_*: abrir #seguimiento renderiza el panel al iniciar.
+  initTabs();
 
   // ---- Mobile meal collapsibles ----
   function initMealCollapsibles() {
