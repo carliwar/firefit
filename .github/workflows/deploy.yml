@@ -25,6 +25,7 @@ jobs:
           cp Plan_Entrenamiento_UL_6_Semanas.html dist/index.html
           cp -R firegym dist/firegym
           cp -R flaco dist/flaco
+          cp -R bulk dist/bulk
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
