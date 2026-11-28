@@ -1,0 +1,11 @@
+{
+  "name": "firefit-tests",
+  "private": true,
+  "description": "Checks de navegador de FireFit. No se publican en GitHub Pages.",
+  "scripts": {
+    "test:bulk": "node bulk-tracking/run.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

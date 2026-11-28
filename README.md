@@ -9,3 +9,7 @@ Cada push a `main` ejecuta el workflow de GitHub Actions y publica únicamente e
 Sitio: https://carliwar.github.io/firefit/
 
 Para volver a desplegar manualmente, ejecuta el workflow **Deploy to GitHub Pages** desde la pestaña **Actions** del repositorio.
+
+## Tests
+
+Los checks de navegador viven en `tests/` y no se publican. Ver [tests/README.md](tests/README.md).
