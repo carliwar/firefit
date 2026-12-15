@@ -55,6 +55,9 @@
   .day h3 .warmup-btn:hover, .day h3 .warmup-btn.active { background: #F97316; color: white; border-color: #F97316; }
   .day h3 .warmup-btn svg { width: 14px; height: 14px; }
   .day h3 .warmup-btn ~ .info-btn { margin-left: 0; }
+  .day h3 .cooldown-btn { margin-left: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: inherit; padding: 0; }
+  .day h3 .cooldown-btn:hover, .day h3 .cooldown-btn.active { background: #0EA5E9; color: white; border-color: #0EA5E9; }
+  .day h3 .cooldown-btn svg { width: 14px; height: 14px; }
   .day h3 .collapse-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; flex-shrink: 0; font-family: inherit; padding: 0; transition: transform 0.25s ease; }
   .day h3 .collapse-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
   .day h3 .collapse-btn svg { width: 14px; height: 14px; }
@@ -162,6 +165,7 @@
   .warmup-exercise-header .plyo-tag { display: inline-block; background: #F97316; color: white; font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; margin-left: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; vertical-align: middle; }
   .warmup-next-hint { margin-top: 22px; padding: 12px 14px; background: rgba(249, 115, 22, 0.08); border-left: 3px solid #F97316; border-radius: 6px; font-size: 0.85rem; color: var(--muted); text-align: center; }
   .warmup-next-hint strong { color: var(--primary); }
+  .warmup-next-hint.cooldown { background: rgba(14, 165, 233, 0.08); border-left-color: #0EA5E9; }
 
   /* Bloque de notas-clave por sección: oculto en vista principal, accesible vía botón 🅘 (modal) */
   .notes.hiper, .notes.fuerza, .notes.desc { display: none; }
@@ -200,7 +204,7 @@
     .day { page-break-inside: avoid; }
     a { color: inherit; text-decoration: none; }
     tbody tr:hover { background: inherit; }
-    .info-btn, .fab, .modal-overlay, .match-toggle, .warmup-btn, .collapse-btn { display: none !important; }
+    .info-btn, .fab, .modal-overlay, .match-toggle, .warmup-btn, .cooldown-btn, .collapse-btn { display: none !important; }
     .tabs { display: none !important; }
     .tab-panel { display: block !important; }
     .table-wrap { overflow: visible; }
@@ -218,6 +222,7 @@
     .day h3 { padding: 14px 16px; font-size: 1rem; flex-wrap: wrap; }
     .day h3 .small-label { display: block; flex-basis: 100%; margin: 4px 0 0 16px; order: 3; }
     .day h3 .warmup-btn { order: 2; }
+    .day h3 .cooldown-btn { order: 2; }
     .day h3 .info-btn { order: 2; }
     .day h3 .collapse-btn { display: inline-flex; order: 4; }
     table { font-size: 0.82rem; min-width: 640px; }
@@ -506,8 +511,8 @@
   <details class="split-details" id="logica-ab">
     <summary class="split-summary"><span>🔀 Organización Push / Pull / Upper mixto</span><span class="split-chevron" aria-hidden="true">⌄</span></summary>
   <div class="ab-grid">
-    <div class="ab-card"><div class="ab-label">Día 1 · Push</div><div class="ab-title">Pecho, hombros y tríceps</div><div class="ab-desc">Press banca, press militar y accesorios de empuje</div></div>
-    <div class="ab-card"><div class="ab-label">Día 2 · Pull</div><div class="ab-title">Espalda y bíceps</div><div class="ab-desc">Remo, dominadas o jalón y accesorios de tirón</div></div>
+    <div class="ab-card"><div class="ab-label">Día 1 · Push</div><div class="ab-title">Pecho, hombros y tríceps</div><div class="ab-desc">Press inclinado, press banca y accesorios de empuje</div></div>
+    <div class="ab-card"><div class="ab-label">Día 2 · Pull</div><div class="ab-title">Espalda y bíceps</div><div class="ab-desc">Jalón al pecho primero, remo y accesorios de tirón</div></div>
     <div class="ab-card"><div class="ab-label">Día 4 · Upper mixto</div><div class="ab-title">Ángulos complementarios</div><div class="ab-desc">Press inclinado, tirón vertical y accesorios restantes</div></div>
     <div class="ab-card"><div class="ab-label">Lower A</div><div class="ab-title">Dominante cuádriceps</div><div class="ab-desc">Sentadilla trasera, prensa, extensión</div></div>
     <div class="ab-card"><div class="ab-label">Lower B</div><div class="ab-title">Dominante cadera / femoral</div><div class="ab-desc">Peso muerto rumano, hip thrust, búlgaras</div></div>
@@ -524,12 +529,13 @@
       <div class="table-wrap"><table>
         <thead><tr><th>#</th><th>Ejercicio</th><th>Alternativa</th><th>Músculos</th><th>Aproximación</th><th>Series × Reps</th><th>Descanso</th><th>Notas</th></tr></thead>
         <tbody>
-          <tr><td class="num">1</td><td class="exercise">Press banca plano con barra</td><td class="muted">Press banca con mancuernas</td><td>Pectoral, deltoide ant., tríceps</td><td class="aprox">1 × 6 al 50% + 1 × 3 al 75%</td><td class="sets">3 × 6-8</td><td class="rest">2-3 min</td><td>Codos ~75°, bajada controlada</td></tr>
-          <tr><td class="num">2</td><td class="exercise">Press militar de pie con barra</td><td class="muted">Press hombro con mancuernas sentado</td><td>Deltoide ant./medio, tríceps</td><td class="aprox">1 × 6 al 50% + 1 × 3 al 75%</td><td class="sets">2 × 6-8</td><td class="rest">2-3 min</td><td>Core firme, glúteos apretados</td></tr>
-          <tr class="ss-start"><td class="num">3</td><td class="exercise">Elevaciones laterales con mancuernas</td><td class="muted">Elevaciones en polea</td><td>Deltoide medio</td><td class="aprox">—</td><td class="sets">3 × 10-12</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Codo ligeramente flexionado</td></tr>
-          <tr class="ss-end"><td class="num">4</td><td class="exercise">Fondos en paralelas</td><td class="muted">Press francés con barra Z</td><td>Tríceps, pectoral inferior</td><td class="aprox">—</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Torso vertical = más tríceps</td></tr>
-          <tr class="ss-start"><td class="num">5</td><td class="exercise">Aperturas en polea (cruce)</td><td class="muted">Pec deck</td><td>Pectoral (estiramiento)</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Foco en estiramiento</td></tr>
-          <tr class="ss-end"><td class="num">6</td><td class="exercise">Extensión overhead con cuerda en polea</td><td class="muted">Press francés con mancuernas (overhead)</td><td>Tríceps (cabeza larga)</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest">90 s</td><td>Codos pegados a la cabeza, estiramiento profundo</td></tr>
+          <tr><td class="num">1</td><td class="exercise">Press inclinado con mancuernas (30°)</td><td class="muted">Press inclinado con barra</td><td>Pectoral clavicular, deltoide ant.</td><td class="aprox">1 × 8 al 60%</td><td class="sets">3 × 6-10</td><td class="rest">2-3 min</td><td>Prioriza el pecho alto; no bloquear codos</td></tr>
+          <tr><td class="num">2</td><td class="exercise">Press banca plano con barra</td><td class="muted">Press banca con mancuernas</td><td>Pectoral, deltoide ant., tríceps</td><td class="aprox">1 × 6 al 50% + 1 × 3 al 75%</td><td class="sets">3 × 6-8</td><td class="rest">2-3 min</td><td>Codos ~75°, bajada controlada</td></tr>
+          <tr><td class="num">3</td><td class="exercise">Press militar de pie con barra</td><td class="muted">Press hombro con mancuernas sentado</td><td>Deltoide ant./medio, tríceps</td><td class="aprox">1 × 6 al 50% + 1 × 3 al 75%</td><td class="sets">2 × 6-8</td><td class="rest">2-3 min</td><td>Core firme, glúteos apretados</td></tr>
+          <tr class="ss-start"><td class="num">4</td><td class="exercise">Elevaciones laterales con mancuernas</td><td class="muted">Elevaciones en polea</td><td>Deltoide medio</td><td class="aprox">—</td><td class="sets">3 × 10-12</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Codo ligeramente flexionado</td></tr>
+          <tr class="ss-end"><td class="num">5</td><td class="exercise">Fondos en paralelas</td><td class="muted">Press francés con barra Z</td><td>Tríceps, pectoral inferior</td><td class="aprox">—</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Torso vertical = más tríceps</td></tr>
+          <tr><td class="num">6</td><td class="exercise">Extensión overhead con cuerda en polea</td><td class="muted">Press francés con mancuernas (overhead)</td><td>Tríceps (cabeza larga)</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest">90 s</td><td>Codos pegados a la cabeza, estiramiento profundo</td></tr>
+          <tr><td class="num">7</td><td class="exercise">Extensión de tríceps en polea con barra recta</td><td class="muted">Pushdown con cuerda</td><td>Tríceps (cabezas lateral y medial)</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest">90 s</td><td>Codos fijos junto al torso, sin balanceo</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -540,10 +546,10 @@
       <div class="table-wrap"><table>
         <thead><tr><th>#</th><th>Ejercicio</th><th>Alternativa</th><th>Músculos</th><th>Aproximación</th><th>Series × Reps</th><th>Descanso</th><th>Notas</th></tr></thead>
         <tbody>
-          <tr><td class="num">1</td><td class="exercise">T-row máquina (chest-supported)</td><td class="muted">T-bar row landmine</td><td>Dorsal, romboides, trapecio medio</td><td class="aprox">1 × 8 al 60%</td><td class="sets">3 × 8-10</td><td class="rest">2 min</td><td>Pecho apoyado, ROM completo, RIR 1-2</td></tr>
-          <tr><td class="num">2</td><td class="exercise">Dominadas (asistidas si hace falta)</td><td class="muted">Jalón al pecho agarre prono</td><td>Dorsal ancho, bíceps, romboides</td><td class="aprox">1 × 5 sin lastre</td><td class="sets">3 × 6-10</td><td class="rest">2-3 min</td><td>Sin balanceo</td></tr>
+          <tr><td class="num">1</td><td class="exercise">Jalón al pecho agarre prono</td><td class="muted">Jalón al pecho agarre neutro</td><td>Dorsal ancho, bíceps</td><td class="aprox">1 × 8 al 60%</td><td class="sets">3 × 6-10</td><td class="rest">2-3 min</td><td>Pecho arriba, codos hacia abajo, sin balanceo</td></tr>
+          <tr><td class="num">2</td><td class="exercise">T-row máquina (chest-supported)</td><td class="muted">T-bar row landmine</td><td>Dorsal, romboides, trapecio medio</td><td class="aprox">1 × 8 al 60%</td><td class="sets">3 × 8-10</td><td class="rest">2 min</td><td>Pecho apoyado, ROM completo, RIR 1-2</td></tr>
           <tr class="ss-start"><td class="num">3</td><td class="exercise">Remo en polea baja agarre estrecho</td><td class="muted">Remo con mancuerna a una mano</td><td>Dorsal medio, romboides</td><td class="aprox">—</td><td class="sets">2 × 10</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Codo al ombligo</td></tr>
-          <tr class="ss-end"><td class="num">4</td><td class="exercise">Face pull en polea</td><td class="muted">Pájaros con mancuernas</td><td>Deltoide post., manguito</td><td class="aprox">—</td><td class="sets">2 × 12</td><td class="rest">60-90 s</td><td>Salud del hombro</td></tr>
+          <tr class="ss-end"><td class="num">4</td><td class="exercise">Face pull en polea</td><td class="muted">Pájaros con mancuernas</td><td>Deltoide post., trapecio medio y rotadores externos</td><td class="aprox">—</td><td class="sets">3 × 12-15</td><td class="rest">60-90 s</td><td>Tira hacia la frente y retrae escápulas sin encoger hombros</td></tr>
           <tr><td class="num">5</td><td class="exercise">Curl con barra Z</td><td class="muted">Curl con mancuernas</td><td>Bíceps braquial</td><td class="aprox">—</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Codos fijos, sin balanceo</td></tr>
           <tr><td class="num">6</td><td class="exercise">Curl inclinado con mancuernas</td><td class="muted">Curl spider en banco inclinado</td><td>Bíceps (cabeza larga)</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest">90 s</td><td>Brazos detrás del torso, estiramiento máximo</td></tr>
           <tr><td class="num">7</td><td class="exercise">Pallof press en polea</td><td class="muted">Pallof press con banda</td><td>Core (anti-rotación)</td><td class="aprox">—</td><td class="sets">2 × 10-12/lado</td><td class="rest">60 s</td><td>Mantén pelvis y tronco estables</td></tr>
@@ -563,7 +569,7 @@
           <tr class="ss-end"><td class="num">4</td><td class="exercise">Curl femoral tumbado</td><td class="muted">Curl femoral sentado</td><td>Isquiosurales</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest">90 s</td><td>Excéntrica 2-3 s</td></tr>
           <tr><td class="num">5</td><td class="exercise">Aductores en máquina</td><td class="muted">Sentadilla sumo con mancuerna</td><td>Aductores</td><td class="aprox">—</td><td class="sets">2 × 12</td><td class="rest">60-90 s</td><td>Rango completo</td></tr>
           <tr><td class="num">6</td><td class="exercise">Elevación de gemelos de pie</td><td class="muted">Gemelos en prensa</td><td>Gastrocnemio</td><td class="aprox">—</td><td class="sets">3 × 12-15</td><td class="rest">60 s</td><td>Pausa arriba y abajo</td></tr>
-          <tr><td class="num">7</td><td class="exercise">Plancha frontal</td><td class="muted">Dead bug</td><td>Core (transverso, recto)</td><td class="aprox">—</td><td class="sets">2 × 45-60 s</td><td class="rest">60 s</td><td>Cadera neutra</td></tr>
+          <tr><td class="num">7</td><td class="exercise">Crunch abdominal arrodillado en polea</td><td class="muted">Crunch inverso en banco</td><td>Core (recto abdominal)</td><td class="aprox">—</td><td class="sets">2 × 10-15</td><td class="rest">60-90 s</td><td>Flexiona el tronco acercando costillas a pelvis; progresa carga con control</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -581,7 +587,7 @@
           <tr class="ss-start"><td class="num">5</td><td class="exercise">Aperturas en polea (cruce)</td><td class="muted">Pec deck</td><td>Pectoral (estiramiento)</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Foco en estiramiento</td></tr>
           <tr class="ss-end"><td class="num">6</td><td class="exercise">Curl martillo con mancuernas</td><td class="muted">Curl martillo en polea con cuerda</td><td>Braquial, braquiorradial</td><td class="aprox">—</td><td class="sets">2 × 10-12</td><td class="rest">90 s</td><td>Tempo controlado</td></tr>
           <tr class="ss-start"><td class="num">7</td><td class="exercise">Extensión tríceps en polea (cuerda)</td><td class="muted">Press francés en polea baja</td><td>Tríceps</td><td class="aprox">—</td><td class="sets">2 × 10</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Codos pegados al torso</td></tr>
-          <tr class="ss-end"><td class="num">8</td><td class="exercise">Pájaros con mancuernas (inclinado)</td><td class="muted">Reverse pec deck</td><td>Deltoide posterior</td><td class="aprox">—</td><td class="sets">2 × 12</td><td class="rest">60-90 s</td><td>Sin trapecio</td></tr>
+          <tr class="ss-end"><td class="num">8</td><td class="exercise">Face pull en polea con cuerda</td><td class="muted">Pájaros con mancuernas (inclinado)</td><td>Deltoide posterior, trapecio medio y rotadores externos</td><td class="aprox">—</td><td class="sets">3 × 12-15</td><td class="rest">60-90 s</td><td>Tira hacia la frente y retrae escápulas sin encoger hombros</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -607,11 +613,12 @@
       <h4>📝 Notas clave — Hipertrofia</h4>
       <ul>
         <li><strong>Semana 1 (reincorporación):</strong> mismas rutinas con ~90 % de tu última carga, RIR 2-3 y sin llegar al fallo. Si todo va bien, la semana 2 ya es normal.</li>
-        <li><strong>Fuerza dentro de los básicos:</strong> banca, dominadas, T-row, sentadilla y peso muerto rumano se trabajan pesados (6-8 reps) con 3 series efectivas; no hace falta un bloque aparte.</li>
+        <li><strong>Fuerza dentro de los básicos:</strong> press inclinado, press banca, jalón al pecho, T-row, sentadilla y peso muerto rumano progresan dentro de los rangos indicados; no hace falta un bloque aparte.</li>
         <li>RIR 1-2 en series efectivas. La última rep debe ser dura pero limpia.</li>
         <li>La aproximación NO cuenta como serie efectiva. Solo prepara SNC y técnica.</li>
         <li>Progresión semana a semana: +1 rep o +2.5 kg en el ejercicio principal. En la semana 4 de cada bloque, si topas en 10 reps, sube peso y vuelve a 6-8.</li>
         <li>Calentamiento general: 5-8 min cardio ligero + movilidad específica antes del primer ejercicio.</li>
+        <li>Estiramientos finales (botón ❄️ de cada día): en Upper, ~5 min sobre la cinta con ejercicios simples; en Lower, 6-8 min tras la caminata. Tensión suave, sin dolor.</li>
         <li>Respeta 48h entre Lower y partido de fútbol.</li>
         <li>Nutrición: superávit controlado (~+300 kcal), proteína ≥1.8 g/kg, carbos altos en días de Lower y de fútbol.</li>
       </ul>
@@ -629,7 +636,7 @@
       <div class="table-wrap"><table>
         <thead><tr><th>#</th><th>Ejercicio</th><th>Alternativa</th><th>Series × Reps</th><th>Descanso</th><th>Notas</th></tr></thead>
         <tbody>
-          <tr><td class="num">1</td><td class="exercise">Press banca con mancuernas</td><td class="muted">Press en máquina</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>60-65% del peso habitual</td></tr>
+          <tr><td class="num">1</td><td class="exercise">Press inclinado con mancuernas</td><td class="muted">Press inclinado en máquina</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>60-65% del peso habitual</td></tr>
           <tr><td class="num">2</td><td class="exercise">Press hombro con mancuernas sentado</td><td class="muted">Press en máquina</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Ligero</td></tr>
           <tr class="ss-start"><td class="num">3</td><td class="exercise">Aperturas en polea (cruce)</td><td class="muted">Pec deck</td><td class="sets">2 × 10-12</td><td class="rest"><span class="ss-arrow">→ SS</span></td><td>Ligero, controla el estiramiento</td></tr>
           <tr class="ss-end"><td class="num">4</td><td class="exercise">Extensión tríceps en polea (cuerda)</td><td class="muted">Patada de tríceps</td><td class="sets">2 × 10</td><td class="rest">60 s</td><td>Sin fatigar</td></tr>
@@ -644,11 +651,12 @@
       <div class="table-wrap"><table>
         <thead><tr><th>#</th><th>Ejercicio</th><th>Alternativa</th><th>Series × Reps</th><th>Descanso</th><th>Notas</th></tr></thead>
         <tbody>
-          <tr><td class="num">1</td><td class="exercise">Remo en máquina (neutro)</td><td class="muted">Remo en polea baja</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Carga moderada</td></tr>
-          <tr><td class="num">2</td><td class="exercise">Curl con mancuernas alternado</td><td class="muted">Curl en polea</td><td class="sets">2 × 10</td><td class="rest">60 s</td><td>Foco en contracción</td></tr>
-          <tr><td class="num">3</td><td class="exercise">Face pull en polea</td><td class="muted">Pájaros con mancuernas</td><td class="sets">2 × 12</td><td class="rest">60 s</td><td>Salud articular</td></tr>
-          <tr><td class="num">4</td><td class="exercise">Curl predicador en máquina</td><td class="muted">Curl bayesian en polea</td><td class="sets">2 × 10-12</td><td class="rest">60 s</td><td>Ligero, codo apoyado</td></tr>
-          <tr><td class="num">5</td><td class="exercise">Pallof press en polea</td><td class="muted">Pallof press con banda</td><td class="sets">2 × 10/lado</td><td class="rest">60 s</td><td>Controla el tronco, sin rotar</td></tr>
+          <tr><td class="num">1</td><td class="exercise">Jalón al pecho prono</td><td class="muted">Jalón al pecho agarre neutro</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Ligero, sin balanceo</td></tr>
+          <tr><td class="num">2</td><td class="exercise">Remo en máquina (neutro)</td><td class="muted">Remo en polea baja</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Carga moderada</td></tr>
+          <tr><td class="num">3</td><td class="exercise">Curl con mancuernas alternado</td><td class="muted">Curl en polea</td><td class="sets">2 × 10</td><td class="rest">60 s</td><td>Foco en contracción</td></tr>
+          <tr><td class="num">4</td><td class="exercise">Face pull en polea</td><td class="muted">Pájaros con mancuernas</td><td class="sets">2 × 12</td><td class="rest">60 s</td><td>Salud articular</td></tr>
+          <tr><td class="num">5</td><td class="exercise">Curl predicador en máquina</td><td class="muted">Curl bayesian en polea</td><td class="sets">2 × 10-12</td><td class="rest">60 s</td><td>Ligero, codo apoyado</td></tr>
+          <tr><td class="num">6</td><td class="exercise">Pallof press en polea</td><td class="muted">Pallof press con banda</td><td class="sets">2 × 10/lado</td><td class="rest">60 s</td><td>Controla el tronco, sin rotar</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -678,7 +686,7 @@
           <tr><td class="num">2</td><td class="exercise">Jalón al pecho prono</td><td class="muted">Dominadas sin lastre</td><td class="sets">2 × 8-10</td><td class="rest">90 s</td><td>Sin lastre, sensación</td></tr>
           <tr><td class="num">3</td><td class="exercise">Curl martillo con mancuernas</td><td class="muted">Curl martillo en polea</td><td class="sets">2 × 10</td><td class="rest">60 s</td><td>Suave</td></tr>
           <tr><td class="num">4</td><td class="exercise">Press francés con mancuernas</td><td class="muted">Extensión overhead</td><td class="sets">2 × 10</td><td class="rest">60 s</td><td>Sin fatigar</td></tr>
-          <tr><td class="num">5</td><td class="exercise">Pájaros con mancuernas</td><td class="muted">Reverse pec deck</td><td class="sets">2 × 12</td><td class="rest">60 s</td><td>Salud articular</td></tr>
+          <tr><td class="num">5</td><td class="exercise">Face pull en polea con cuerda</td><td class="muted">Pájaros con mancuernas o reverse pec deck</td><td class="sets">2 × 12</td><td class="rest">60 s</td><td>Ligero, sin encoger hombros</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -1423,6 +1431,7 @@
   var currentRows = [];
   var currentDay = null;
   var currentWarmupType = null;
+  var currentCooldownType = null;
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, function(c) {
@@ -1432,6 +1441,7 @@
 
   var YT_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2c-.3-1-1.1-1.8-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6c-1 .3-1.8 1.1-2.1 2.1C0 8.1 0 12 0 12s0 3.9.5 5.8c.3 1 1.1 1.8 2.1 2.1 1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6c1-.3 1.8-1.1 2.1-2.1.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg>';
   var FLAME_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>';
+  var SNOW_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.3" y1="7" x2="20.7" y2="17"/><line x1="3.3" y1="17" x2="20.7" y2="7"/><polyline points="9 3.5 12 6 15 3.5"/><polyline points="9 20.5 12 18 15 20.5"/></svg>';
   var BALL_ICON = '\u26BD'; // ⚽
 
   // Rutina alternativa para días de pierna cuando hay partido el mismo día.
@@ -1506,6 +1516,69 @@
     }
   };
 
+  var COOLDOWNS = {
+    'upper-a': {
+      title: '❄️ Estiramientos finales — UPPER A · PUSH',
+      subtitle: 'Caminando suave en la cinta · ~5 min · sin concentración extra',
+      exercises: [
+        { name: 'Apertura de pecho con manos atrás', sets: '1 × 20-30 s', rest: '—', notes: 'Entrelaza las manos detrás de la espalda y abre el pecho. Respira normal.' },
+        { name: 'Estiramiento de tríceps sobre la cabeza', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Codo al techo y mano detrás de la cabeza; la otra mano empuja suave el codo.' },
+        { name: 'Brazo cruzado al pecho', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Tira suave del codo hacia el pecho; relaja el hombro.' },
+        { name: 'Estiramiento de muñeca (palma arriba)', sets: '1 × 20 s/lado', rest: '—', notes: 'Brazo al frente; baja los dedos con la otra mano.' }
+      ]
+    },
+    'upper-b': {
+      title: '❄️ Estiramientos finales — UPPER B · PULL',
+      subtitle: 'Caminando suave en la cinta · ~5 min · sin concentración extra',
+      exercises: [
+        { name: 'Brazo cruzado al pecho', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Tira suave del codo hacia el pecho; relaja el hombro.' },
+        { name: 'Inclinación lateral de cuello', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Oreja hacia el hombro, sin forzar; deja el otro hombro bajo.' },
+        { name: 'Estiramiento de bíceps y antebrazo (palma arriba)', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Brazo extendido al frente, palma arriba; baja los dedos con la otra mano.' },
+        { name: 'Estiramiento de muñeca (palma abajo)', sets: '1 × 20 s/lado', rest: '—', notes: 'Brazo al frente; flexiona suave la muñeca hacia abajo con la otra mano.' },
+        { name: 'Círculos de hombros hacia atrás', sets: '1 × 10', rest: '—', notes: 'Movimiento amplio y lento para soltar espalda y trapecio.' }
+      ]
+    },
+    'upper-c': {
+      title: '❄️ Estiramientos finales — UPPER C · MIXTO',
+      subtitle: 'Caminando suave en la cinta · ~5 min · sin concentración extra',
+      exercises: [
+        { name: 'Apertura de pecho con manos atrás', sets: '1 × 20-30 s', rest: '—', notes: 'Entrelaza las manos detrás de la espalda y abre el pecho. Respira normal.' },
+        { name: 'Estiramiento de tríceps sobre la cabeza', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Codo al techo y mano detrás de la cabeza; la otra mano empuja suave el codo.' },
+        { name: 'Brazo cruzado al pecho', sets: '1 × 20-30 s/lado', rest: '—', notes: 'Tira suave del codo hacia el pecho; relaja el hombro.' },
+        { name: 'Estiramiento de muñeca (palma arriba y abajo)', sets: '1 × 20 s por cara/lado', rest: '—', notes: 'Brazo al frente; baja o sube los dedos con la otra mano.' },
+        { name: 'Círculos de hombros hacia atrás', sets: '1 × 10', rest: '—', notes: 'Movimiento amplio y lento para soltar espalda y trapecio.' }
+      ]
+    },
+    'lower-a': {
+      title: '❄️ Estiramientos finales — LOWER A',
+      subtitle: 'Realizar al terminar el entrenamiento · ~6-8 min',
+      exercises: [
+        { name: 'Estiramiento de flexores de cadera en zancada', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Pelvis ligeramente retrovertida, glúteo apretado; sin arquear la zona lumbar.' },
+        { name: 'Estiramiento de cuádriceps de pie', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Rodillas juntas, talón hacia el glúteo, cadera neutra.' },
+        { name: 'Estiramiento de isquiosurales sentado', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Espalda larga y recta; inclínate desde la cadera.' },
+        { name: 'Estiramiento de aductores sentado (mariposa)', sets: '1 × 40-60 s', rest: '—', notes: 'Plantas juntas y espalda recta; deja caer las rodillas sin forzar.' },
+        { name: 'Estiramiento de gemelos en pared', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Pierna trasera estirada y talón apoyado.' },
+        { name: 'Estiramiento de sóleo en pared', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Rodilla trasera flexionada y talón apoyado.' }
+      ]
+    },
+    'lower-b': {
+      title: '❄️ Estiramientos finales — LOWER B',
+      subtitle: 'Realizar al terminar el entrenamiento · ~6-8 min',
+      exercises: [
+        { name: 'Estiramiento de isquiosurales tumbado con banda', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Pierna recta hacia el techo; mantén la pelvis apoyada.' },
+        { name: 'Estiramiento de glúteo en figura 4', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Tobillo sobre la rodilla contraria; acerca la pierna al pecho.' },
+        { name: 'Estiramiento de flexores de cadera en zancada', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Pelvis ligeramente retrovertida, glúteo apretado; sin arquear la zona lumbar.' },
+        { name: 'Estiramiento de cuádriceps de pie', sets: '1 × 30 s/lado', rest: '—', notes: 'Rodillas juntas, talón hacia el glúteo, cadera neutra.' },
+        { name: 'Estiramiento de aductores en postura de rana', sets: '1 × 40-60 s', rest: '—', notes: 'Apoyado en antebrazos, rodillas abiertas; busca tensión suave, sin dolor.' },
+        { name: 'Estiramiento de gemelos y sóleo en pared', sets: '1 × 30-40 s/lado', rest: '—', notes: 'Alterna pierna recta y rodilla flexionada.' }
+      ]
+    }
+  };
+
+  function cooldownType(text) {
+    return text.toUpperCase().indexOf('UPPER C') >= 0 ? 'upper-c' : dayType(text);
+  }
+
   function dayType(text) {
     var t = text.toUpperCase();
     if (t.indexOf('UPPER A') >= 0) return 'upper-a';
@@ -1532,6 +1605,7 @@
     if (cells.length === 0) return;
     currentDay = row.closest('.day');
     currentWarmupType = null;
+    currentCooldownType = null;
     var exerciseName = cells[1] ? cells[1].textContent.trim() : 'Ejercicio';
     var altName = cells[2] ? cells[2].textContent.trim() : '';
     var num = cells[0] ? cells[0].textContent.trim() : '';
@@ -1574,18 +1648,30 @@
     return !!(t && WARMUPS[t]);
   }
 
+  function dayHasCooldown(day) {
+    if (!day) return false;
+    var h3 = day.querySelector('h3');
+    if (!h3) return false;
+    var t = cooldownType(h3.textContent);
+    return !!(t && COOLDOWNS[t]);
+  }
+
   function updateModalNav() {
-    // Warmup shown: prev hidden (nothing before), next visible if there are exercises.
+    var w = dayHasWarmup(currentDay) ? 1 : 0;
+    var c = dayHasCooldown(currentDay) ? 1 : 0;
+    var total = currentRows.length + w + c;
     if (currentWarmupType) {
       modalPrev.style.display = 'none';
-      if (currentRows.length > 0) {
-        modalNext.style.display = '';
-        modalCounter.style.display = '';
-        modalCounter.textContent = '🔥 Cal. · 1 / ' + (currentRows.length + 1);
-      } else {
-        modalNext.style.display = 'none';
-        modalCounter.style.display = 'none';
-      }
+      modalNext.style.display = total > 1 ? '' : 'none';
+      modalCounter.style.display = total > 1 ? '' : 'none';
+      modalCounter.textContent = '🔥 Cal. · 1 / ' + total;
+      return;
+    }
+    if (currentCooldownType) {
+      modalNext.style.display = 'none';
+      modalPrev.style.display = total > 1 ? '' : 'none';
+      modalCounter.style.display = total > 1 ? '' : 'none';
+      modalCounter.textContent = '❄️ Estir. · ' + total + ' / ' + total;
       return;
     }
     if (!currentRow || currentRows.length === 0) {
@@ -1595,40 +1681,47 @@
       return;
     }
     var idx = currentRows.indexOf(currentRow);
-    var hasWarmup = dayHasWarmup(currentDay);
-    // Prev goes back to warmup when we're on exercise 1 and the day has one.
-    modalPrev.style.display = (idx > 0 || (idx === 0 && hasWarmup)) ? '' : 'none';
-    modalNext.style.display = idx < currentRows.length - 1 ? '' : 'none';
-    if (currentRows.length <= 1 && !hasWarmup) {
+    modalPrev.style.display = (idx > 0 || w) ? '' : 'none';
+    modalNext.style.display = (idx < currentRows.length - 1 || c) ? '' : 'none';
+    if (total <= 1) {
       modalCounter.style.display = 'none';
       return;
     }
     modalCounter.style.display = '';
-    if (hasWarmup) {
-      modalCounter.textContent = (idx + 2) + ' / ' + (currentRows.length + 1);
-    } else {
-      modalCounter.textContent = (idx + 1) + ' / ' + currentRows.length;
-    }
+    modalCounter.textContent = (idx + 1 + w) + ' / ' + total;
+  }
+
+  function dayTitleText(day) {
+    return day.querySelector('h3').textContent;
   }
 
   function navigateModal(dir) {
-    // From warmup, forward opens the first exercise of the day.
     if (currentWarmupType) {
       if (dir === 1 && currentRows.length > 0) {
-        var first = currentRows[0];
-        currentWarmupType = null;
-        currentRow = first;
-        openModal(first);
+        currentRow = currentRows[0];
+        openModal(currentRow);
+      } else if (dir === 1 && dayHasCooldown(currentDay)) {
+        openPhaseModal('cooldown', cooldownType(dayTitleText(currentDay)), currentDay);
+      }
+      return;
+    }
+    if (currentCooldownType) {
+      if (dir === -1 && currentRows.length > 0) {
+        currentRow = currentRows[currentRows.length - 1];
+        openModal(currentRow);
+      } else if (dir === -1 && dayHasWarmup(currentDay)) {
+        openPhaseModal('warmup', dayType(dayTitleText(currentDay)), currentDay);
       }
       return;
     }
     if (!currentRow || currentRows.length === 0) return;
     var idx = currentRows.indexOf(currentRow);
-    // From exercise 1, back goes to the warmup if the day has one.
     if (dir === -1 && idx === 0 && dayHasWarmup(currentDay)) {
-      var h3 = currentDay.querySelector('h3');
-      var t = dayType(h3.textContent);
-      openWarmupModal(t, currentDay);
+      openPhaseModal('warmup', dayType(dayTitleText(currentDay)), currentDay);
+      return;
+    }
+    if (dir === 1 && idx === currentRows.length - 1 && dayHasCooldown(currentDay)) {
+      openPhaseModal('cooldown', cooldownType(dayTitleText(currentDay)), currentDay);
       return;
     }
     var nextIdx = idx + dir;
@@ -1669,6 +1762,7 @@
     currentRow = null;
     currentDay = null;
     currentWarmupType = null;
+    currentCooldownType = null;
   }
 
   function openNotesModal(tipId) {
@@ -1687,11 +1781,13 @@
     document.body.style.overflow = 'hidden';
   }
 
-  function openWarmupModal(type, day) {
-    var data = WARMUPS[type];
+  function openPhaseModal(kind, type, day) {
+    var isWarmup = kind === 'warmup';
+    var data = (isWarmup ? WARMUPS : COOLDOWNS)[type];
     if (!data) return;
     currentDay = day || null;
-    currentWarmupType = type;
+    currentWarmupType = isWarmup ? type : null;
+    currentCooldownType = isWarmup ? null : type;
     currentRow = null;
     currentRows = day ? Array.prototype.slice.call(day.querySelectorAll('tbody tr')) : [];
     var html = '<h3 id="modal-title">' + escapeHtml(data.title) + '</h3>';
@@ -1708,7 +1804,9 @@
       html += '</div>';
     });
     if (currentRows.length > 0) {
-      html += '<div class="warmup-next-hint">→ Desliza (o pulsa <strong>›</strong>) para ir al primer ejercicio</div>';
+      html += isWarmup
+        ? '<div class="warmup-next-hint">→ Desliza (o pulsa <strong>›</strong>) para ir al primer ejercicio</div>'
+        : '<div class="warmup-next-hint cooldown">← Desliza (o pulsa <strong>‹</strong>) para volver al último ejercicio</div>';
     }
     modalBody.innerHTML = html;
     modal.classList.add('open');
@@ -1839,10 +1937,24 @@
       wbtn.innerHTML = FLAME_ICON;
       wbtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        openWarmupModal(type, day);
+        openPhaseModal('warmup', type, day);
       });
       if (infoBtn) h3.insertBefore(wbtn, infoBtn);
       else h3.appendChild(wbtn);
+    }
+
+    var coolType = cooldownType(h3.textContent);
+    if (coolType && COOLDOWNS[coolType]) {
+      var cdbtn = document.createElement('button');
+      cdbtn.className = 'cooldown-btn';
+      cdbtn.setAttribute('aria-label', 'Estiramientos finales');
+      cdbtn.innerHTML = SNOW_ICON;
+      cdbtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        openPhaseModal('cooldown', coolType, day);
+      });
+      if (infoBtn) h3.insertBefore(cdbtn, infoBtn);
+      else h3.appendChild(cdbtn);
     }
 
     if (type === 'lower-a' || type === 'lower-b') {
